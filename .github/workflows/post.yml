@@ -1,13 +1,21 @@
 name: Post SF Road Closures
 
 on:
+  # The 7am PT post is triggered by an outside scheduler (cron-job.org) through
+  # workflow_dispatch, because GitHub's own schedule has been running hours
+  # late. The schedule below is a backup: it posts only if nothing has today.
   schedule:
-    # 7am PT daily (14:00 UTC, or 15:00 UTC during DST)
-    - cron: '0 14 * * *'
-  workflow_dispatch: # manual trigger
+    - cron: '17 15 * * *' # 7:17am PST / 8:17am PDT
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Post even if today's post already went out
+        type: boolean
+        default: false
 
 permissions:
   contents: write # for the keepalive commit
+  actions: read # to check whether today's post already went out
 
 jobs:
   post:
@@ -15,13 +23,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check whether today's post already went out
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          today=$(TZ=America/Los_Angeles date +%F)
+          posted=0
+          for t in $(gh run list --workflow post.yml --status success --limit 10 --json createdAt -q '.[].createdAt'); do
+            if [ "$(TZ=America/Los_Angeles date -d "$t" +%F)" = "$today" ]; then posted=1; fi
+          done
+          if [ "$posted" = 1 ] && [ "${{ inputs.force }}" != "true" ]; then
+            echo "Already posted today ($today)"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v5
+        if: steps.check.outputs.skip != 'true'
         with:
           python-version: '3.12'
 
       - run: pip install -r requirements.txt
+        if: steps.check.outputs.skip != 'true'
 
       - run: python bot.py
+        if: steps.check.outputs.skip != 'true'
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}

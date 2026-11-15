@@ -36,9 +36,9 @@ ANOMALY_STATION = "9414290"
 # Water level (ft MLLW) at which the Sausalito path starts flooding, and how
 # long it takes to drain once the water drops back below it. Calibrated to
 # riders' experience that a 6.0ft high tide floods the path ~30 min before
-# the peak and it's clear ~1.5h after: on a typical tide the water is within
-# ~0.1ft of the peak for 30 min on either side, and the extra hour is drainage.
-FLOOD_LEVEL_FT = 5.9
+# the peak and it's clear ~1.5h after, and to rider reports of the path still
+# dry with the water at 5.9-6.0ft (Nov 7, Nov 14 2026).
+FLOOD_LEVEL_FT = 6.0
 DRAIN_LAG = timedelta(minutes=60)
 # Shoreline Hwy floods along with the path; this cam shows it live.
 FLOOD_CAM_URL = "https://www.clubevexia.com/live-web-cams/"
