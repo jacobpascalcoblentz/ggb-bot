@@ -28,18 +28,21 @@ HEADERS = {
 
 # NOAA station 9414806 = Sausalito
 TIDE_STATION = "9414806"
-TIDE_THRESHOLD_FT = 6.0
+# Only post high tides that flood the path (see FLOOD_LEVEL_FT)
+TIDE_THRESHOLD_FT = 6.85
 # NOAA station 9414290 = San Francisco (Golden Gate). Sausalito has no live
 # water-level sensor, so we measure how far the ocean is running above
 # prediction here and apply that to Sausalito.
 ANOMALY_STATION = "9414290"
 # Water level (ft MLLW) at which the Sausalito path starts flooding, and how
-# long it takes to drain once the water drops back below it. Calibrated to
-# riders' experience that a 6.0ft high tide floods the path ~30 min before
-# the peak and it's clear ~1.5h after, and to rider reports of the path still
-# dry with the water at 5.9-6.0ft (Nov 7, Nov 14 2026).
-FLOOD_LEVEL_FT = 6.0
-DRAIN_LAG = timedelta(minutes=60)
+# long it takes to drain once the water drops back below it. Fit to Marin
+# County's FloodSense radar sensor on the path at Marin City, Nov 20-Dec 18
+# 2026: water reaches the path as the bay crosses ~7.1ft and leaves as it
+# drops back, and with these values the predicted windows start and end
+# within ~12 min of the sensor's on 10 tides. The sensor at Miller Ave floods
+# ~0.4ft higher.
+FLOOD_LEVEL_FT = 6.85
+DRAIN_LAG = timedelta(minutes=15)
 # Shoreline Hwy floods along with the path; this cam shows it live.
 FLOOD_CAM_URL = "https://www.clubevexia.com/live-web-cams/"
 
